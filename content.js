@@ -37,7 +37,7 @@
 
     document.body.appendChild(container);
 
-    // --- PAUSE LOGIC UPDATED HERE ---
+    // --- PAUSE LOGIC ---
     startBtn.addEventListener("click", () => {
       if (running) {
         // PAUSE: Stop timer and reveal the answer
@@ -56,14 +56,13 @@
       }
     });
 
+    // --- MANUAL RESET LOGIC ---
     resetBtn.addEventListener("click", () => {
       clearInterval(timerInterval);
       running = false;
       seconds = 0;
       updateDisplay();
       startBtn.textContent = "Start";
-      // Optional: Uncomment the line below if you want "Reset" to also hide the answer
-      // toggleAnswerCheckbox(false); 
     });
 
     toggleBtn.addEventListener("click", () => {
@@ -83,9 +82,8 @@
     display.textContent = `${mins}:${secs.toString().padStart(2, "0")}`;
   }
 
-  // ---------- 2. NEW: TOGGLE ANSWER CHECKBOX ----------
+  // ---------- 2. TOGGLE ANSWER CHECKBOX ----------
   function toggleAnswerCheckbox(shouldCheck) {
-    // Find the checkbox that says "Show correct answer"
     const checkboxes = document.querySelectorAll('input[type="checkbox"]');
     for (let cb of checkboxes) {
       const parentText = cb.parentElement ? cb.parentElement.textContent : "";
@@ -102,20 +100,18 @@
     }
   }
 
-  // ---------- 3. NEW: HIDE ANSWER ON NEXT ----------
+  // ---------- 3. HIDE ANSWER ON NEXT & AUTO-START ----------
   function bindNextButton() {
-    // Find the "Next" button at the bottom right
     const buttons = document.querySelectorAll("button");
     for (let btn of buttons) {
       if (btn.textContent.trim() === "Next" && !btn.dataset.qbBound) {
-        btn.dataset.qbBound = "true"; // Mark as bound so we don't add listeners twice
+        btn.dataset.qbBound = "true"; 
         
         btn.addEventListener("click", () => {
-          // Wait a tiny bit for the new question to load, then hide the answer
           setTimeout(() => {
             toggleAnswerCheckbox(false); // Uncheck the box
-            clearSelection(); // Remove our custom blue highlight
-            resetTimer(); // Reset timer to 0:00 for the new question
+            clearSelection(); // Remove blue highlight
+            resetAndStartTimer(); // NEW: Reset and auto-start
           }, 150);
         });
         break;
@@ -123,13 +119,21 @@
     }
   }
 
-  function resetTimer() {
+  // NEW FUNCTION: Reset timer and automatically start running
+  function resetAndStartTimer() {
     clearInterval(timerInterval);
-    running = false;
     seconds = 0;
     updateDisplay();
+    
     const startBtn = document.getElementById("qb-start-btn");
-    if (startBtn) startBtn.textContent = "Start";
+    if (startBtn) {
+      running = true;
+      startBtn.textContent = "Pause"; // Change button to Pause
+      timerInterval = setInterval(() => {
+        seconds++;
+        updateDisplay();
+      }, 1000);
+    }
   }
 
   // ---------- 4. MAKE ANSWER CHOICES CLICKABLE ----------
@@ -187,10 +191,9 @@
     enableAnswerSelection();
     bindNextButton();
 
-    // Watch for page changes (new questions loading, UI updates)
     const observer = new MutationObserver(() => {
       enableAnswerSelection();
-      bindNextButton(); // Re-bind in case the "Next" button was re-rendered
+      bindNextButton();
     });
     observer.observe(document.body, { childList: true, subtree: true });
   }
