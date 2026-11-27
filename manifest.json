@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "SAT Question Bank Timer & Selector",
+  "version": "1.0",
+  "description": "Adds a timer and selectable answer choices to the College Board SAT Question Bank.",
+  "permissions": ["activeTab"],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://mypractice.collegeboard.org/questionbank/*",
+        "https://satsuite.collegeboard.org/practice/student-question-bank*"
+      ],
+      "js": ["content.js"],
+      "css": ["style.css"]
+    }
+  ]
+}
