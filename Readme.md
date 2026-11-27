@@ -1,7 +1,3 @@
-Here is the shortened, simplified version of the README. It keeps all the key information, instructions, and disclaimers, but removes the fluff to make it quick and easy to read.
-
-***
-
 # SAT Question Bank Enhancer 
 
 A custom Chrome extension that upgrades the College Board SAT Question Bank. Because the official site lacks a timer and clickable answer choices, this extension transforms it into an active, test-like environment. 
