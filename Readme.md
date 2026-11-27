@@ -4,6 +4,8 @@ A lightweight, custom Chrome extension designed to improve the user experience o
 
 The official Question Bank lacks a built-in timer and does not allow you to click on answer choices—it is designed purely as a static review tool. This extension transforms it into an active, test-like environment by adding a timer and a streamlined "solve-and-reveal" workflow.
 
+LINK: https://mypractice.collegeboard.org/questionbank/results
+
 ---
 
 ##  Features
