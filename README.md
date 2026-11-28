@@ -6,6 +6,11 @@ A custom Chrome extension that upgrades the College Board SAT Question Bank. Bec
 
 ---
 
+![Project Screenshot](Images/Use.png)
+
+
+---
+
 ##  Features
 *   **Floating Timer:** A sleek timer in the top-right corner that can be minimized to save screen space.
 *   **Text Highlighter:** Select any text in the passage and click the **Highlight** button (or press `Ctrl+Shift+H` / `Cmd+Shift+H`) to apply a yellow marker effect.
