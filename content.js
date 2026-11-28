@@ -25,6 +25,13 @@
     resetBtn.className = "secondary";
     resetBtn.id = "qb-reset-btn";
 
+    // NEW: Highlight Button
+    const highlightBtn = document.createElement("button");
+    highlightBtn.textContent = "Highlight";
+    highlightBtn.className = "secondary";
+    highlightBtn.title = "Highlight selected text (Ctrl+Shift+H)";
+    highlightBtn.addEventListener("click", highlightSelection);
+
     const toggleBtn = document.createElement("button");
     toggleBtn.textContent = "–";
     toggleBtn.id = "qb-timer-toggle";
@@ -33,6 +40,7 @@
     container.appendChild(display);
     container.appendChild(startBtn);
     container.appendChild(resetBtn);
+    container.appendChild(highlightBtn); // Added to UI
     container.appendChild(toggleBtn);
 
     document.body.appendChild(container);
@@ -40,13 +48,11 @@
     // --- PAUSE LOGIC ---
     startBtn.addEventListener("click", () => {
       if (running) {
-        // PAUSE: Stop timer and reveal the answer
         clearInterval(timerInterval);
         running = false;
         startBtn.textContent = "Resume";
         toggleAnswerCheckbox(true); // Show answer
       } else {
-        // START/RESUME
         running = true;
         startBtn.textContent = "Pause";
         timerInterval = setInterval(() => {
@@ -70,6 +76,7 @@
       display.style.display = isMinimized ? "inline" : "none";
       startBtn.style.display = isMinimized ? "inline-block" : "none";
       resetBtn.style.display = isMinimized ? "inline-block" : "none";
+      highlightBtn.style.display = isMinimized ? "inline-block" : "none";
       toggleBtn.textContent = isMinimized ? "–" : "+";
     });
   }
@@ -82,7 +89,52 @@
     display.textContent = `${mins}:${secs.toString().padStart(2, "0")}`;
   }
 
-  // ---------- 2. TOGGLE ANSWER CHECKBOX ----------
+  // ---------- 2. HIGHLIGHTING LOGIC ----------
+  function highlightSelection() {
+    const selection = window.getSelection();
+    if (!selection.rangeCount || selection.isCollapsed) return; // Nothing selected
+
+    try {
+      const range = selection.getRangeAt(0);
+      const span = document.createElement("span");
+      span.className = "qb-highlight";
+      range.surroundContents(span);
+    } catch (e) {
+      // Fallback for when selection spans across multiple HTML elements
+      document.execCommand('hiliteColor', false, '#fef08a');
+    }
+    selection.removeAllRanges(); // Clear selection after highlighting
+  }
+
+  function clearHighlights() {
+    // 1. Remove our custom spans
+    document.querySelectorAll(".qb-highlight").forEach((el) => {
+      const parent = el.parentNode;
+      while (el.firstChild) parent.insertBefore(el.firstChild, el);
+      parent.removeChild(el);
+      parent.normalize();
+    });
+
+    // 2. Remove fallback highlights (execCommand)
+    document.querySelectorAll('span[style*="background-color"], font[color]').forEach(el => {
+      if (el.style.backgroundColor) el.style.backgroundColor = '';
+      if (el.tagName === 'FONT' && el.color === 'yellow') {
+        const parent = el.parentNode;
+        while (el.firstChild) parent.insertBefore(el.firstChild, el);
+        parent.removeChild(el);
+      }
+    });
+  }
+
+  // Keyboard shortcut: Ctrl+Shift+H (or Cmd+Shift+H on Mac)
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'h') {
+      e.preventDefault();
+      highlightSelection();
+    }
+  });
+
+  // ---------- 3. TOGGLE ANSWER CHECKBOX ----------
   function toggleAnswerCheckbox(shouldCheck) {
     const checkboxes = document.querySelectorAll('input[type="checkbox"]');
     for (let cb of checkboxes) {
@@ -91,16 +143,16 @@
       
       if (parentText.includes("Show correct answer") || grandParentText.includes("Show correct answer")) {
         if (shouldCheck && !cb.checked) {
-          cb.click(); // Check it
+          cb.click();
         } else if (!shouldCheck && cb.checked) {
-          cb.click(); // Uncheck it
+          cb.click();
         }
         break;
       }
     }
   }
 
-  // ---------- 3. HIDE ANSWER ON NEXT & AUTO-START ----------
+  // ---------- 4. HIDE ANSWER ON NEXT & AUTO-START ----------
   function bindNextButton() {
     const buttons = document.querySelectorAll("button");
     for (let btn of buttons) {
@@ -111,7 +163,8 @@
           setTimeout(() => {
             toggleAnswerCheckbox(false); // Uncheck the box
             clearSelection(); // Remove blue highlight
-            resetAndStartTimer(); // NEW: Reset and auto-start
+            clearHighlights(); // NEW: Remove text highlights
+            resetAndStartTimer(); // Reset and auto-start
           }, 150);
         });
         break;
@@ -119,7 +172,6 @@
     }
   }
 
-  // NEW FUNCTION: Reset timer and automatically start running
   function resetAndStartTimer() {
     clearInterval(timerInterval);
     seconds = 0;
@@ -128,7 +180,7 @@
     const startBtn = document.getElementById("qb-start-btn");
     if (startBtn) {
       running = true;
-      startBtn.textContent = "Pause"; // Change button to Pause
+      startBtn.textContent = "Pause";
       timerInterval = setInterval(() => {
         seconds++;
         updateDisplay();
@@ -136,7 +188,7 @@
     }
   }
 
-  // ---------- 4. MAKE ANSWER CHOICES CLICKABLE ----------
+  // ---------- 5. MAKE ANSWER CHOICES CLICKABLE ----------
   function enableAnswerSelection() {
     const choiceSelectors = [
       'li[role="radio"]',
@@ -185,7 +237,7 @@
     });
   }
 
-  // ---------- 5. INITIALIZE ----------
+  // ---------- 6. INITIALIZE ----------
   function init() {
     createTimerUI();
     enableAnswerSelection();
