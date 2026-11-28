@@ -63,3 +63,11 @@
   border-radius: 4px;
   cursor: pointer;
 }
+
+/* Highlight styling */
+.qb-highlight {
+  background-color: #fef08a !important; /* Soft yellow marker */
+  color: #000 !important;
+  border-radius: 2px;
+  cursor: pointer;
+}
